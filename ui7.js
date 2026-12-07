@@ -29,6 +29,8 @@ function fragTag(cid){const need=fragNeed(cid),have=fragCount(cid);if(need===nul
   return `<div class="frt ${have>=need?'rdy':''}"><i style="width:${Math.min(100,have/need*100).toFixed(0)}%"></i><span>◆${have}/${need}</span></div>`;}
 // ---------- themed scouting pools ----------
 const POOLC={};
+// Banners added after v7.js loaded never got their zones attached, so their themed pools fell back to the whole roster. Attach them now.
+BANNERS.forEach(b=>{if(!b.zones&&BANNER_ZONES[b.id])b.zones=BANNER_ZONES[b.id];});
 function bannerPool(b){if(POOLC[b.id])return POOLC[b.id];
   const ok=id=>CH[id]&&!UNLOCKS.includes(id)&&(!LIMITED.includes(id)||b.feat.includes(id));let ids;
   if(!b.zones)ids=CHARS.map(c=>c.id).filter(ok);

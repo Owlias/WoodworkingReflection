@@ -173,7 +173,7 @@ function gownOverlay(ms,L,P,B,T){
 // anchor: point g sits at the grip centre, world orientation kept (lanterns, bells)
 // palm: object's bounding-box centre sits just in front of the palm
 const GRIP={flag:{r:[0,0,.01]},paddle:{r:[0,0,.03]},tulip:{r:[0,0,.03]},mic:{r:[0,.01,.04]},pickaxe:{r:[0,0,.03]},trident:{r:[0,0,.03]},sickle:{r:[0,0,.03]},cane:{r:[0,0,.04]},
-  hammer:{r:[0,0,.03]},spatula:{r:[0,0,.03]},scepter:{r:[0,0,.04]},walkingcane:{r:[0,0,.04]},shears:{r:[0,0,.03]},greatsword:{r:[0,0,.03]},chisel:{r:[0,0,.03]},baton:{r:[0,0,.03]},pencil:{r:[0,0,.04]},herbs:{r:[.01,0,.05]},drumstick:{r:[.03,-.01,.06]},
+  hammer:{r:[0,0,.03]},spatula:{r:[0,0,.03]},scepter:{r:[0,0,.04]},walkingcane:{r:[0,0,.04]},shears:{r:[0,0,.03]},greatsword:{r:[0,0,.03]},chisel:{r:[0,0,.03]},quill:{r:[0,0,.03]},baton:{r:[0,0,.03]},pencil:{r:[0,0,.04]},herbs:{r:[.01,0,.05]},drumstick:{r:[.03,-.01,.06]},
   spyglass:{r:[.08,.035,.05],a:[-Math.sin(Math.PI/2.3),Math.cos(Math.PI/2.3),0]},kazoo:{r:[.03,.02,.05],a:[-Math.sin(Math.PI/2.2),Math.cos(Math.PI/2.2),0]},
   laser:{r:[.03,0,.05],a:[1,0,0]},lantern:{anchor:[.02,.02,.06]},bell:{anchor:[.02,.07,.06]},watch:{anchor:[.02,.04,.06]}};
 function gripFrame(raw,useR){const sd=useR?'right':'left';const v=n=>{const b=raw(sd+n);const o=new THREE.Vector3();if(b)b.getWorldPosition(o);return b?o:null;};

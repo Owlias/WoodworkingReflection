@@ -109,7 +109,7 @@ const REGIONS=[
  ]}
 ];
 // flatten + derive levels / ids
-REGIONS.push(...V4_REGIONS,...V5_REGIONS,...V6_REGIONS,...V12_REGIONS,...V13_REGIONS,...V14_REGIONS,...V15_REGIONS,...V17_REGIONS,...V18_REGIONS,...V20_REGIONS,...V21_REGIONS,...V22_REGIONS);
+REGIONS.push(...V4_REGIONS,...V5_REGIONS,...V6_REGIONS,...V12_REGIONS,...V13_REGIONS,...V14_REGIONS,...V15_REGIONS,...V17_REGIONS,...V18_REGIONS,...V20_REGIONS,...V21_REGIONS,...V22_REGIONS,...V23_REGIONS);
 const MISSIONS=[];
 REGIONS.forEach(r=>r.ms.forEach((m,i)=>{m.rid=r.id;m.idx=i;m.id=r.id+'-'+(i+1);m.k=MISSIONS.length;m.boss=m.en.some(e=>e[0]==='!');
   const lv=m.k<76?Math.round(1+m.k*.74):m.k<111?Math.round(57+(m.k-75)*.4):m.k<132?Math.round(70+(m.k-111)*.1):m.rid<29?Math.round(72+(m.k-132)*.06):Math.round(Math.min(81,74+((m.rid-29)*7+i)*.15));m.lv=lv;m.enemies=m.en.map(e=>e[0]==='!'?[e.slice(1),lv+3,1]:[e,lv]);

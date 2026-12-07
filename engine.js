@@ -112,6 +112,11 @@ function synergies(ids){
   if(ids.includes('joseph_knight')&&(ids.includes('lysandra')||ids.includes('dark_lecha')))out.push({n:'Fifty Raincoats',d:'+15 SPD, +10% DEF',spd:15,def:.1});
   if(ids.includes('valerius_clone')&&has('joseph'))out.push({n:'Completely Arbitrary',d:'+15% ATK',atk:.15});
   if(ids.includes('ebalia')&&ids.includes('lobster_legion'))out.push({n:'Finally, My People',d:'+15% DEF',def:.15});
+  if(ids.includes('joseph_poet')&&has('andrew'))out.push({n:'We Must Meet Apart',d:'+15% ATK, +10 SPD',atk:.15,spd:10});
+  if(ids.includes('standing_ovation')&&ids.includes('andrew_state'))out.push({n:'Hold for Applause',d:'+20% ATK',atk:.2});
+  if(ids.includes('freedom_corps')&&ids.includes('squirrel_kit'))out.push({n:'4,000 Hours',d:'+15% DEF',def:.15});
+  if(ids.includes('mass_desiccation')&&ids.includes('range_hood'))out.push({n:'Weapons of Mass Desiccation',d:'+15% ATK',atk:.15});
+  if(ids.includes('door_ajar')&&ids.includes('joseph_poet'))out.push({n:'That Oceans Are',d:'+15% DEF, +5 SPD',def:.15,spd:5});
   if(ids.includes('princess_trigrams')&&ids.includes('gaius_aeneas'))out.push({n:'Fu Xi & Dido',d:'+15% ATK, +10 SPD',atk:.15,spd:10});
   if(ids.includes('joseph_awake')&&ids.includes('volkov_chancellor'))out.push({n:'Back to the Realm of Facts',d:'+20% ATK',atk:.2});
   if(ids.includes('joseph_awake')&&ids.includes('stabilizer'))out.push({n:'The Twelfth Train',d:'+15 SPD',spd:15});
@@ -120,7 +125,7 @@ function synergies(ids){
 }
 
 // ===================== GACHA =====================
-const LIMITED=['barnaby','higgs_josephs','andrew_sov','joseph_peace','joseph_supreme','joseph_denier','pencil_nerds','khjgasdoia','volkov_chancellor','laura_admiral','princess_trigrams','eleanor_queen','nuke_nukem','volkov_obsidian'];
+const LIMITED=['barnaby','higgs_josephs','andrew_sov','joseph_peace','joseph_supreme','joseph_denier','pencil_nerds','khjgasdoia','volkov_chancellor','laura_admiral','princess_trigrams','eleanor_queen','nuke_nukem','volkov_obsidian','joseph_poet'];
 function poolOf(r,excludeLimited=true){return CHARS.filter(c=>c.r===r&&!UNLOCKS.includes(c.id)&&(!excludeLimited||!LIMITED.includes(c.id))).map(c=>c.id);}
 function pick(a){return a[Math.floor(Math.random()*a.length)];}
 function pity(bid){if(!S.pity[bid])S.pity[bid]={n:0,g:false,s:0};return S.pity[bid];}
