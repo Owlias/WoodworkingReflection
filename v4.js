@@ -1,0 +1,176 @@
+// ===================== v4: "THE RESURGENCE" (new email) =====================
+[
+ // ---- Pronin's northern coalition ----
+ {id:'volkov',n:'Gen. Vanechka Volkov',t:'Siberian Armored Dreadnought Division',r:'SSR',e:'ST',role:'tank',q:'Statistics do not have treads. I do.',
+  sk:{n:'Snow-Tracked Dreadnought Push',d:'Hits ALL enemies for 100% ATK, taunts for 2 turns and shields self for 30% max HP.',cd:3,fx:[{k:'dmg',m:1,t:'all'},{k:'taunt',tr:2},{k:'shield',p:.3,t:'self'}]},
+  pa:{n:'Siberian Armor',d:'+20% DEF.',k:'defUp',v:.2},cx:['dreadnought'],
+  look:{body:'m',skin:'#efcfb4',hair:'#2b2b2b',hs:'short',bang:'buzz',eye:'#64748b',out:'#3d4a5c',out2:'#e8cf86',top:'coat',bottom:'pants',pants:'#2e3744',shoe:'#111',pose:'hip-hip',acc:['ushanka','medals','epaulettes','cape','mustache'],capeC:'#e7e5e4',mouth:'flat',brow:'angry'}},
+ {id:'solovey',n:'Ekaterina Solovey',t:'Chief Communications Officer',r:'SR',e:'MN',role:'support',q:'Warm glass does not lie. Vacuum tubes, high frequency, long range.',
+  sk:{n:'High-Frequency Vacuum Array',d:'+12 SPD and +15% ATK to ALL allies for 2 turns, and cleanses their debuffs.',cd:2,fx:[{k:'buff',s:'spd',a:12,tr:2,t:'all'},{k:'buff',s:'atk',a:.15,tr:2,t:'all'},{k:'cleanse'}]},
+  pa:{n:'Warm Glass Never Lies',d:'Allies +5 SPD.',k:'teamSpd',v:5},cx:['vacuum_tube'],
+  look:{body:'f',skin:'#fbe3d3',hair:'#b45309',hs:'pony',bang:'side',eye:'#0ea5e9',out:'#4d5a3a',out2:'#fde68a',top:'military',bottom:'skirt',skirtC:'#3a4528',legs:'#1f2937',shoe:'#111',pose:'down-hold',prop:'radio',acc:['headset'],mouth:'smile',brow:'calm'}},
+ {id:'kozlov',n:'F.M. Lev Kozlov',t:'Master of Subterranean Operations',r:'SR',e:'ST',role:'striker',q:'Barnaby digs under rivers. So do I. Deeper.',
+  sk:{n:'Counter-Mine Detonation',d:'Hits ALL enemies for 130% ATK, 20% stun chance.',cd:3,fx:[{k:'dmg',m:1.3,t:'all'},{k:'stun',ch:.2,t:'all'}]},
+  pa:{n:'Sapper\'s Eye',d:'+8% crit.',k:'crit',v:.08},cx:['counter_mining'],
+  look:{body:'old',skin:'#e8c4a4',hair:'#9ca3af',hs:'short',bang:'messy',eye:'#78716c',out:'#57534e',out2:'#f59e0b',top:'coat',bottom:'pants',pants:'#44403c',shoe:'#1c1917',pose:'down-hold',prop:'pickaxe',acc:['mcap','mustache'],mouth:'grin',brow:'angry'}},
+ {id:'voronova',n:'Nadya Voronova',t:'Quartermaster of the Northern Depots',r:'SR',e:'ST',role:'support',q:'Every soldier eats. That is not a request.',
+  sk:{n:'Fortified Rations',d:'Heals ALL allies 18% max HP and cleanses their debuffs.',cd:2,fx:[{k:'heal',p:.18,t:'all'},{k:'cleanse'}]},
+  pa:{n:'Eleven Thousand Ladles',d:'+20% healing.',k:'healUp',v:.2},cx:['tapioca'],
+  look:{body:'f',skin:'#fde7da',hair:'#1f2937',hs:'bun',bang:'full',eye:'#16a34a',out:'#4d5a3a',out2:'#b91c1c',top:'coat',bottom:'longskirt',shoe:'#1c1917',pose:'down-hold',prop:'crate',acc:['ushanka','glasses'],mouth:'smile',brow:'calm'}},
+ {id:'borodin',n:'Dr. Anatoly Borodin',t:'Quantum Thermodynamicist',r:'SSR',e:'AX',role:'nuker',q:'Entropy is undefeated. But today it is losing.',
+  sk:{n:'Pure-Axion Turret Retrofit',d:'Breaks ALL enemy shields, then hits one enemy for 260% ATK.',cd:2,fx:[{k:'unshield'},{k:'dmg',m:2.6,t:'one'}]},
+  pa:{n:'Quantum Thermodynamics',d:'+15% ATK.',k:'atkUp',v:.15},cx:['molasses','axion'],
+  look:{body:'m',skin:'#f3d8c2',hair:'#e5e7eb',hs:'spiky',bang:'messy',ahoge:1,eye:'#7c3aed',out:'#f8fafc',out2:'#c07bff',top:'coat',bottom:'pants',pants:'#334155',shoe:'#111',pose:'down-hold',prop:'syrup',acc:['glasses'],mouth:'o',brow:'calm'}},
+ // ---- The Scalar Vanguard (manifested by the five Higgs-bound Josephs) ----
+ {id:'thaddeus',n:'Thaddeus Vance',t:'Spectral Archivist of Mass Shifts',r:'SR',e:'AX',role:'support',q:'There have been 4,112 localized mass shifts today. Exactly 4,112.',
+  sk:{n:'Archive of Mass Shifts',d:'-20% DEF to ALL enemies and +15% ATK to ALL allies for 2 turns.',cd:2,fx:[{k:'debuff',s:'def',a:.2,tr:2},{k:'buff',s:'atk',a:.15,tr:2,t:'all'}]},
+  pa:{n:'Cross-Referenced',d:'Allies +6% DEF.',k:'teamDef',v:.06},cx:['higgs_vev'],
+  look:{body:'m',skin:'#ece4f7',hair:'#cbd5e1',hs:'long',bang:'side',eye:'#a78bfa',out:'#312e81',out2:'#e9d5ff',top:'robe',bottom:'longskirt',shoe:'#1e1b4b',pose:'down-hold',prop:'book',acc:['monocle','aura'],mouth:'flat',brow:'calm'}},
+ {id:'silas',n:'Silas Vance',t:'Vector-Master of Kinetic Trajectories',r:'SSR',e:'AX',role:'striker',q:'The micro-mesh is breathable. Breathable means aerodynamic. Do not question the vector.',
+  sk:{n:'Micro-Mesh Kinetic Vector',d:'Hits random enemies 4 times for 85% ATK each.',cd:2,fx:[{k:'dmg',m:.85,h:4,t:'rand'}]},
+  pa:{n:'Zero Drag',d:'+12 SPD.',k:'spdUp',v:12},cx:['higgs'],
+  look:{body:'m',skin:'#f1e6ff',hair:'#6d28d9',hs:'spiky',bang:'spiky',eye:'#f0abfc',out:'#1e1b4b',out2:'#c084fc',top:'tracksuit',bottom:'pants',pants:'#1e1b4b',shoe:'#c084fc',pose:'wave-hip',acc:['visor','aura'],mouth:'grin',brow:'angry'}},
+ {id:'aurelia',n:'Aurelia Drake',t:'Cryptographer of Subatomic Noise',r:'SR',e:'AX',role:'nuker',q:'Forty-nine centuries of noise. Ninety percent of it is one jazz standard.',
+  sk:{n:'Subatomic Decryption',d:'Steals one enemy\'s buffs and half its shield, then hits it for 230% ATK.',cd:2,fx:[{k:'steal',t:'one'},{k:'dmg',m:2.3,t:'one'}]},
+  pa:{n:'Pattern Recognition',d:'+10% crit.',k:'crit',v:.1},cx:['palladium'],
+  look:{body:'f',skin:'#f6e7f2',hair:'#be185d',hs:'long',bang:'hime',eye:'#f9a8d4',out:'#1f1235',out2:'#f472b6',top:'suit',bottom:'skirt',legs:'#1f1235',shoe:'#f472b6',pose:'down-hold',prop:'tablet',acc:['glasses','aura'],mouth:'smile',brow:'calm'}},
+ {id:'cassian',n:'Cassian Thorne',t:'Sentinel of the Five Anchor Points',r:'SSR',e:'AX',role:'tank',q:'Five Josephs. Five anchors. Five barriers. I shield everyone equally. Twice.',
+  sk:{n:'Five-Anchor Axion Barrier',d:'Taunts for 2 turns and shields ALL allies for 25% max HP.',cd:3,fx:[{k:'taunt',tr:2},{k:'shield',p:.25,t:'all'}]},
+  pa:{n:'Impenetrable',d:'All allies take 8% less damage.',k:'teamDR',v:.08},cx:['axion'],
+  look:{body:'m',skin:'#f3e8ff',hair:'#fef3c7',hs:'short',bang:'swept',eye:'#fff36b',out:'#cbd5e1',out2:'#8b5cf6',top:'armor',bottom:'pants',pants:'#94a3b8',shoe:'#475569',pose:'down-hold',prop:'shield',acc:['cape','aura'],capeC:'#4c1d95',mouth:'flat',brow:'calm'}},
+ {id:'lysandra',n:'Oracle Lysandra Vance',t:'Watcher of the Vacuum Expectation Value',r:'UR',e:'AX',role:'support',q:'246 GeV and holding. Reality: intact. For now.',
+  sk:{n:'Vacuum Expectation Value',d:'Heals ALL allies 25% max HP, cleanses, and gives ALL allies +25% ATK for 2 turns.',cd:3,fx:[{k:'heal',p:.25,t:'all'},{k:'cleanse'},{k:'buff',s:'atk',a:.25,tr:2,t:'all'}]},
+  pa:{n:'Reality Intact',d:'All allies regenerate 4% max HP per turn.',k:'teamRegen',v:.04},cx:['higgs_vev','higgs'],
+  look:{body:'f',skin:'#f5eaff',hair:'#e9d5ff',hs:'hime',bang:'hime',eye:'#c084fc',out:'#faf5ff',out2:'#a855f7',out3:'#fff',top:'dress',bottom:'longskirt',shoe:'#a855f7',pose:'wave-hold',prop:'orb',acc:['tiara','aura','hexhalo'],mouth:'smile',brow:'calm'}},
+ // ---- Barnaby's abyssal generals (playable once you collect their fragments) ----
+ {id:'korath',n:'Adm. Korath',t:'The Trench-Dweller · Amphibious Assault',r:'SSR',e:'AQ',role:'tank',q:'My crawlers have not seen the sun in a century. Neither have I.',
+  sk:{n:'Amphibious Crawler Wave',d:'Hits ALL enemies for 110% ATK and gives self +40% DEF for 2 turns.',cd:3,fx:[{k:'dmg',m:1.1,t:'all'},{k:'buff',s:'def',a:.4,tr:2,t:'self'}]},
+  pa:{n:'Abyssal Pressure',d:'+20% HP.',k:'hpUp',v:.2},cx:['dreadnought','molasses'],
+  look:{body:'old',skin:'#cfe8ef',hair:'#0f766e',hs:'long',bang:'side',eye:'#5eead4',out:'#083344',out2:'#d4a017',top:'military',bottom:'pants',pants:'#082f49',shoe:'#020617',pose:'hip-hold',prop:'trident',acc:['tricorn','cape','epaulettes','mustache'],capeC:'#0e7490',mouth:'smug',brow:'angry'}},
+ {id:'vespera',n:'High Overseer Vespera',t:'Synthetic Intelligence Specialist',r:'UR',e:'GM',role:'nuker',q:'The Gamma Ray Guys were corrupted. I am... correcting them.',
+  sk:{n:'Synthetic Recalibration',d:'Hits ALL enemies for 170% ATK, burns them for 8% max HP over 3 turns, and -12 SPD for 2 turns.',cd:3,fx:[{k:'dmg',m:1.7,t:'all'},{k:'dot',p:.08,tr:3},{k:'debuff',s:'spd',a:12,tr:2}]},
+  pa:{n:'Overseer Protocol',d:'+20% ATK.',k:'atkUp',v:.2},cx:['dinos','sonar_decoy'],
+  look:{body:'f',skin:'#eef2f7',hair:'#111827',hs:'long',bang:'hime',eye:'#43ff8e',out:'#0b1f14',out2:'#a3e635',top:'suit',bottom:'skirt',legs:'#0b1f14',shoe:'#43ff8e',pose:'cross-cross',acc:['visor','hexhalo','collar'],mouth:'flat',brow:'calm'}},
+ {id:'gnasher',n:'Cmdr. Gnasher',t:'Cybernetic Bull Shark · Breaching Squads',r:'SSR',e:'AQ',role:'striker',q:'FRESH WATER. SALT WATER. I DO NOT CARE.',
+  sk:{n:'Cybernetic Breach',d:'Hits one enemy for 280% ATK and heals for 30% of the damage dealt.',cd:2,fx:[{k:'dmg',m:2.8,t:'one',drain:.3}]},
+  pa:{n:'Freshwater Tolerance',d:'10% lifesteal on every hit.',k:'lifesteal',v:.1},cx:['bull_shark'],
+  look:{body:'m',skin:'#cbd5e1',hair:'#475569',hs:'short',bang:'buzz',eye:'#ef4444',out:'#334155',out2:'#38bdf8',top:'armor',bottom:'pants',pants:'#1e293b',shoe:'#0f172a',pose:'hip-hip',acc:['sharkfin','visor'],mouth:'fang',brow:'angry'}},
+ {id:'malakor',n:'Chief Alchemist Malakor',t:'Refiner of High-Viscosity Tapioca',r:'SR',e:'PS',role:'nuker',q:'Your rations will be... chewy.',
+  sk:{n:'High-Viscosity Tapioca Toxin',d:'Hits ALL enemies for 100% ATK, burns them for 10% max HP over 3 turns, and -15% ATK for 2 turns.',cd:2,fx:[{k:'dmg',m:1,t:'all'},{k:'dot',p:.1,tr:3},{k:'debuff',s:'atk',a:.15,tr:2}]},
+  pa:{n:'Viscosity',d:'+5% crit.',k:'crit',v:.05},cx:['tapioca','boba'],
+  look:{body:'old',skin:'#e7dcc8',hair:'#4c1d95',hs:'long',bang:'messy',eye:'#a3e635',out:'#3b0764',out2:'#a3e635',top:'robe',bottom:'longskirt',shoe:'#1c1917',pose:'down-hold',prop:'flask',acc:['goggles'],mouth:'smug',brow:'angry'}},
+ {id:'silt',n:'Sub-Cmdr. Silt',t:'Mistress of Hydro-Acoustic Camouflage',r:'SR',e:'AQ',role:'support',q:'You see me? No. You see a decoy. Forty-one of them.',
+  sk:{n:'Phantom Sonar Decoys',d:'-15 SPD to ALL enemies and +20% DEF to ALL allies for 2 turns.',cd:2,fx:[{k:'debuff',s:'spd',a:15,tr:2},{k:'buff',s:'def',a:.2,tr:2,t:'all'}]},
+  pa:{n:'Forty-One Silts',d:'Allies +8% evade.',k:'teamEvade',v:.08},cx:['sonar_decoy'],
+  look:{body:'f',skin:'#e0eef2',hair:'#5b7f95',hs:'bob',bang:'full',eye:'#5eead4',out:'#334155',out2:'#5eead4',top:'hoodie',bottom:'shorts',pants:'#1e293b',legs:'#1e293b',legH:600,shoe:'#0f172a',pose:'down-hold',prop:'sonar',acc:['headphones','rayhood'],mouth:'flat',brow:'calm'}},
+ // ---- Limited UR ----
+ {id:'andrew_sov',n:'Andrew, Sovereign Continent',t:'Declarer of Total Mental Independence',r:'UR',e:'PS',role:'nuker',q:'My mind is an entirely sovereign, untamed continent! Also the moon is cheddar.',
+  sk:{n:'The Golden Pineapple of Destiny',d:'Hits ALL enemies for 210% ATK with a 30% stun chance, then cleanses ALL allies.',cd:3,fx:[{k:'dmg',m:2.1,t:'all'},{k:'stun',ch:.3,t:'all'},{k:'cleanse'}]},
+  pa:{n:'Unassailable Thought Processes',d:'Cannot be stunned. No hydro-acoustic telepathy can touch him.',k:'stunImm',v:1},cx:['moon_real','gravity_real','eiffel','blue_rasp'],
+  look:{body:'m',skin:'#f6d2b4',hair:'#5a3a22',hs:'short',bang:'messy',ahoge:1,eye:'#3b82f6',out:'#fef3c7',out2:'#facc15',out3:'#fff',top:'military',bottom:'pants',pants:'#1f2937',shoe:'#111',pose:'wave-hold',prop:'pineapple',acc:['cape','headband','epaulettes'],capeC:'#7c3aed',mouth:'grin',brow:'angry'}}
+].forEach(c=>{CHARS.push(c);CH[c.id]=c;LOOKS[c.id]=c.look;});
+
+BANNERS.unshift({id:'pineapple_ltd',n:'The Golden Pineapple of Destiny',sub:'LIMITED: Sovereign Andrew UR rate-up!',feat:['andrew_sov'],featSSR:['silas','cassian'],bg:'linear-gradient(135deg,#3b0764,#7c3aed 45%,#facc15)',hero:'andrew_sov',ends:'Ends when the pineapple drops from the ceiling'});
+
+Object.assign(CODEX,{
+ dreadnought:{n:'HMS Dreadnought (1906)',i:'⚓',f:'HMS Dreadnought was so revolutionary that every battleship after it was called a "dreadnought." It was the first "all-big-gun" battleship and the first to use steam turbines, and it made every older battleship obsolete almost overnight.'},
+ vacuum_tube:{n:'Vacuum Tubes',i:'📻',f:'Before transistors, glowing vacuum tubes amplified radio signals. Lee de Forest\'s "Audion" triode (1906) made long-distance radio and telephone possible. The ENIAC computer (1945) used about 17,500 of them, and burned-out tubes had to be replaced constantly.'},
+ counter_mining:{n:'Counter-Mining at Messines',i:'⛏',f:'In World War I, tunnellers dug beneath enemy lines while the other side dug counter-mines to stop them. On June 7, 1917, at Messines in Belgium, British-led forces set off 19 huge mines under German positions. People reported hearing the blast in England.'},
+ higgs_vev:{n:'The Higgs Vacuum Expectation Value',i:'⚛',f:'The Higgs field is not zero, even in empty space. Its "vacuum expectation value" is about 246 GeV, and particles get their mass by interacting with it. Physicists still debate whether our vacuum is perfectly stable or only metastable. If it is metastable, any change would take an extremely long time.'},
+ molasses:{n:'The Great Molasses Flood (1919)',i:'🍯',f:'Maple syrup has never sunk a dreadnought. But on January 15, 1919, a tank holding about 2.3 million gallons of molasses burst in Boston\'s North End. The sticky wave was several meters high and killed 21 people.'},
+ bull_shark:{n:'Bull Sharks',i:'🦈',f:'Bull sharks can live in both salt water and fresh water. Their kidneys and a special gland adjust the salt in their bodies. They have been found far up the Mississippi River and thousands of kilometers up the Amazon. No known bull sharks are cybernetic.'},
+ tapioca:{n:'Tapioca & Cassava',i:'🧋',f:'Tapioca comes from the cassava root. Raw cassava contains compounds that release cyanide, so it has to be soaked, peeled, cooked or processed before anyone eats it. Tapioca pearls are cassava starch that has been made safe this way.'},
+ sonar_decoy:{n:'Sonar Decoys',i:'📡',f:'Real decoys were used against sonar in World War II. German U-boats released "Pillenwerfer" canisters that fizzed out clouds of hydrogen bubbles. Hunters\' sonar picked up the bubbles as a fake echo, which gave the submarine time to slip away.'},
+ moon_real:{n:'What the Moon Is Made Of',i:'🌕',f:'The Moon is rock, not sharp cheddar. The leading theory is that it formed about 4.5 billion years ago, when a Mars-sized body (nicknamed Theia) smashed into the young Earth and the debris clumped together in orbit. Apollo astronauts brought back 382 kg of it.'},
+ gravity_real:{n:'Why Gravity Exists',i:'🍎',f:'The center of the Earth is iron and nickel, not unread junk mail. Einstein\'s general relativity (1915) explains gravity as mass and energy curving spacetime, and objects follow those curves. Gravity is still by far the weakest of the four fundamental forces.'},
+ eiffel:{n:'The Eiffel Tower',i:'🗼',f:'The Eiffel Tower is not a fondue fork. It was built as the entrance arch for the 1889 World\'s Fair in Paris and was supposed to stand for only 20 years. It survived partly because it was useful as a radio antenna. Its iron expands in summer heat, so the tower can grow about 15 cm taller.'},
+ blue_rasp:{n:'Blue Raspberry',i:'🫐',f:'No trout or particle accelerator is involved. Cherry, strawberry and raspberry candies were all red, so makers used a bright blue dye (Brilliant Blue FCF) to tell raspberry apart. The idea is loosely linked to the whitebark raspberry, whose berries are a dark blue-purple.'},
+ flamingo:{n:'The Plastic Lawn Flamingo',i:'🦩',f:'The famous pink plastic flamingo was designed in 1957 by Don Featherstone for Union Products in Massachusetts. It does not migrate. Real flamingos are pink because of pigments in the algae and shrimp they eat.'},
+ esperanto:{n:'Esperanto',i:'🗣',f:'Esperanto was published in 1887 by L. L. Zamenhof as an easy-to-learn international language. Its grammar is very regular. Speaker estimates vary hugely, from tens of thousands up to about two million. Ceiling fans have not been counted.'},
+ jupiter:{n:'Jupiter\'s Great Red Spot',i:'🪐',f:'Jupiter\'s upper atmosphere has no floating waffle irons. It does have the Great Red Spot, a storm wider than Earth that has been raging for well over 150 years. It has been slowly shrinking for decades.'}
+});
+
+// ---------- Fact or Nonsense? (daily mini-game) ----------
+const FON=[
+ ['The Moon is an oversized wheel of sharp cheddar held together by rubber bands made in 1904.',0,'moon_real'],
+ ['The Moon most likely formed when a Mars-sized body crashed into the young Earth.',1,'moon_real'],
+ ['Gravity exists because the center of the Earth is full of heavy, unread junk mail.',0,'gravity_real'],
+ ['Einstein described gravity as mass and energy curving spacetime.',1,'gravity_real'],
+ ['The Eiffel Tower secretly works as a giant fondue fork for testing passing clouds.',0,'eiffel'],
+ ['The Eiffel Tower can grow about 15 cm taller in summer heat.',1,'eiffel'],
+ ['Blue raspberry flavor is made by passing rainbow trout through a particle accelerator.',0,'blue_rasp'],
+ ['Blue raspberry candy is blue partly so people don\'t confuse it with red cherry and strawberry.',1,'blue_rasp'],
+ ['Plastic flamingos migrate across lawns to hide tectonic polka dancing by retired sea turtles.',0,'flamingo'],
+ ['The pink plastic lawn flamingo was designed in 1957.',1,'flamingo'],
+ ['When ceiling fans speak Esperanto to ferns, coat your elbows in peanut butter to stop internet inflation.',0,'esperanto'],
+ ['Esperanto was created in 1887 as an easy international language.',1,'esperanto'],
+ ['An acoustic waffle iron floats through Jupiter\'s upper atmosphere.',0,'jupiter'],
+ ['Jupiter has a storm wider than Earth that has lasted over 150 years.',1,'jupiter'],
+ ['A flood of molasses once killed 21 people in Boston.',1,'molasses'],
+ ['Bull sharks have been found thousands of kilometers up the Amazon River.',1,'bull_shark'],
+ ['Raw cassava, the plant tapioca comes from, must be processed because it can release cyanide.',1,'tapioca'],
+ ['WWII submarines released bubble-making canisters to fool enemy sonar.',1,'sonar_decoy'],
+ ['In 1917, 19 mines detonated under Messines; reportedly, people heard the blast in England.',1,'counter_mining'],
+ ['ENIAC, an early computer, used about 17,500 vacuum tubes.',1,'vacuum_tube'],
+ ['Every battleship after 1906 was nicknamed after HMS Dreadnought.',1,'dreadnought'],
+ ['Sixteen unsharpened pencils plus lukewarm clam chowder reset all microwave clocks to 25:61.',0,null],
+ ['A boiled potato bouncing down marble stairs holds the secret to interstellar travel.',0,null],
+ ['Mountains sound like potato chips because subterranean hamsters forgot to refill the fog machines.',0,null],
+ ['A quadratic avocado always beats a trapezoidal trombone at underwater chess.',0,null],
+ ['Keep socks inside-out during a solar eclipse or squirrels will replace your carpet with bubble wrap.',0,null],
+ ['Mikhail Andreyevich Pronin, a real Soviet general, earned two Crosses of St. George as a WWI sapper.',1,'echo_pronin'],
+ ['It takes more energy to throw something into the Sun than to fling it out of the solar system.',1,'sun_disposal'],
+ ['Jellyfish have no brain and are about 95% water.',1,'jellyfish'],
+ ['Norwegians wore paperclips as a quiet symbol of resistance during WWII.',1,'paperclip_hist'],
+ ['The Higgs boson was discovered at CERN in 2012.',1,'higgs'],
+ ['The golden pineapple of destiny is about to drop from the ceiling.',0,null]
+];
+
+// ---------- new map regions (page 3) ----------
+const V4_REGIONS=[
+ {id:15,map:3,n:'The Burning Anvil',theme:'tundra',d:'Barnaby\'s throne flooded, but his hydro-acoustic syndicate lives on. The Redoubt was only a setback. Pronin calls five new commanders north.',cx:['dreadnought','vacuum_tube','counter_mining'],ms:[
+  {n:'A Temporary Setback',en:['silent_hare','duck'],frag:'volkov',first:15,talk:[['andrew_cmd','The Kazakh Redoubt was merely a temporary setback. A burning anvil upon which our victory is being forged.'],['pronin','Poetic, Commander. Now help me carry the anvil.'],['conscript','General! Snow-tracks on the horizon! Dozens of them!']],win:[['volkov','General Vanechka Volkov, Siberian Armored Division. My dreadnoughts are at your disposal.'],['pronin','You took your time, Vanechka.'],['volkov','The tundra is large. My treads are patient.']]},
+  {n:'Snow-Tracked Dreadnoughts',en:['gamma_drone','gamma_drone','duck'],frag:'volkov',first:15,talk:[['andrew_cmd','What do your dreadnoughts run on?'],['volkov','Diesel. And stubbornness. Mostly stubbornness.'],['gamma_drone','Hostile armor detected. Recommending retreat.']],win:[['volkov','Forward. Always forward.'],['andrew_cmd','The momentum has officially shifted in our favor.']]},
+  {n:'Vacuum Tube Static',en:['podcaster','airguitar','duck'],frag:'solovey',first:15,talk:[['solovey','Chief Communications Officer Ekaterina Solovey. Your radio arrays are a disgrace.'],['laura','They only pick up the 48-hour tulip litigation podcast.'],['podcaster','Episode 31: The Semper Augustus Appeal.'],['solovey','Then we go high-frequency. Vacuum tubes. Warm glass does not lie.']],win:[['solovey','Long-range link stable. I can hear Mankranso breathing.']]},
+  {n:'Beneath the Frozen Riverbed',en:['pika','silent_hare','pika'],frag:'kozlov',first:15,talk:[['kozlov','Field Marshal Lev Kozlov. Barnaby\'s people dig under rivers. So do I. Deeper.'],['pronin','Counter-mining. The old way. Good.'],['pika','Eep? (we were just digging a burrow)']],win:[['kozlov','Shaft four complete. If anything tunnels toward us, it will meet us.']]},
+  {n:'Fortified Rations',en:['field_cook','bramble','silent_hare'],frag:'voronova',first:15,talk:[['voronova','Quartermaster Nadya Voronova. Every soldier eats. That is not a request.'],['field_cook','We still have no wooden spatulas.'],['voronova','Then we stir with ladles. I have eleven thousand ladles.'],['bramble','Give us the hay.']],win:[['voronova','Depots secured. Fortified rations for the whole front. Even the rabbits.']]},
+  {n:'Pure-Axion Turrets',en:['gamma_prime','helios','gamma_drone'],frag:'borodin',first:15,talk:[['borodin','Dr. Anatoly Borodin, quantum thermodynamics. Joseph sent me pure-axion shielding schematics.'],['higgs_josephs','We sent them from five places at once. Sorry about the duplicates.'],['borodin','I integrated all five copies. The turrets are very shielded.']],win:[['borodin','Entropy is undefeated. But today it is losing.']]},
+  {n:'BOSS: The Anvil Holds',en:['gamma_drone','!gamma_prime','silent_hare'],frag:'volkov',first:30,req:'ST',talk:[['pronin','Five commanders. One line. Hold it.'],['gamma_prime','Calculating... your northern coalition is statistically improbable.'],['volkov','Statistics do not have treads.']],win:[['pronin','The anvil holds. Commander, the Josephs are calling from the Higgs field.'],['andrew_cmd','All five of them?'],['pronin','All five. In the micro-mesh.']]}
+ ]},
+ {id:16,map:3,n:'The Scalar Vanguard',theme:'scalar',d:'The five Higgs-bound Josephs manifest five ethereal champions to keep every timeline perfectly in sync.',cx:['higgs_vev','higgs','palladium'],ms:[
+  {n:'Every Localized Mass Shift',en:['gamma_drone','paperclip'],frag:'thaddeus',talk:[['higgs_josephs','We have manifested a vanguard. Champion one: the archivist.'],['thaddeus','Thaddeus Vance. I document every localized mass shift in the quantum fabric. There have been 4,112 today.'],['andrew_ins','Is that a lot?'],['thaddeus','It is exactly 4,112.']],win:[['thaddeus','Noted. Filed. Cross-referenced.']]},
+  {n:'Through the Micro-Mesh',en:['airguitar','boba_pilot'],frag:'silas',talk:[['silas','Vector-Master Silas Vance. I channel high-density kinetic trajectories.'],['andrew_ins','Through... Joseph\'s boxer briefs?'],['silas','The micro-mesh is breathable. Breathable means aerodynamic. Do not question the vector.']],win:[['silas','Trajectory complete. Zero drag.'],['higgs_josephs','They really are very breathable.']]},
+  {n:'Noise of Forty-Nine Centuries',en:['podcaster','gamma_drone','jelly'],frag:'aurelia',talk:[['aurelia','Cryptographer Aurelia Drake. Forty-nine centuries of palladium black catalysis left a lot of subatomic noise.'],['higgs_josephs','Was it the jazz standard? It was probably the jazz standard.'],['aurelia','Ninety percent jazz standard.']],win:[['aurelia','I decoded the other ten percent: Barnaby\'s fleet positions.']]},
+  {n:'Five Anchor Points',en:['duck','duck','gamma_prime'],frag:'cassian',talk:[['cassian','Sentinel Cassian Thorne. Five Josephs means five anchor points. Five barriers.'],['higgs_josephs','Joseph Three is the clumsy one. Shield him twice.'],['cassian','I shield everyone equally. Twice.']],win:[['cassian','All five anchors secure. Pure axion. No leaks.']]},
+  {n:'Vacuum Expectation',en:['gamma_prime','paperclip','jelly'],frag:'lysandra',first:20,talk:[['lysandra','Oracle Lysandra Vance. The Higgs field has a vacuum expectation value. If it slips, reality decays.'],['andrew_ins','Is it slipping?'],['lysandra','Only when someone writes nonsense into the field. Andrew, are you about to write nonsense?'],['andrew_ins','No comment.']],win:[['lysandra','Holding at 246 GeV. Reality: intact. For now.']]},
+  {n:'Synchronized Timelines',en:['joseph_g3','joseph_op','gamma_drone'],frag:'silas',talk:[['thaddeus','Timeline drift detected. A 2017 Joseph is wandering into 2078.'],['joseph_g3','Is this the boat tour?'],['joseph_op','Kid, go home. Do NOT pet the stingray.']],win:[['lysandra','All timelines synchronized. Third-grade Joseph is back at the lagoon.'],['thaddeus','He petted the stingray anyway. It is in the records.']]},
+  {n:'BOSS: Reality Decay',en:['paperclip','!gamma_prime','jelly'],frag:'lysandra',first:30,talk:[['lysandra','Something is pulling the Gamma Ray Guys out of sync. A synthetic signal. From the trenches.'],['gamma_prime','Directive... overwritten... by Overseer...'],['cassian','Barriers up. Whatever she is, she is coming.']],win:[['gamma_prime','...Vespera.'],['aurelia','Barnaby has new generals. Five of them.'],['andrew_cmd','Of course he does.']]}
+ ]},
+ {id:17,map:3,n:'Barnaby\'s Abyssal Generals',theme:'abyss',d:'From the flooded trenches, Barnaby deploys five terrifying new generals to counter the rising alliance.',cx:['bull_shark','tapioca','sonar_decoy','molasses'],ms:[
+  {n:'Up From the Trenches',en:['ebalia','korath','ebalia'],frag:'korath',talk:[['korath','Admiral Korath the Trench-Dweller. My amphibious crawlers have not seen the sun in a century.'],['andrew_cmd','How do you see where you are going?'],['korath','I do not. That is what the crawlers are for.']],win:[['korath','A retreat... to a deeper trench.']]},
+  {n:'Recalibrating the Gamma Ray Guys',en:['vespera','gamma_drone','gamma_drone'],frag:'vespera',talk:[['vespera','High Overseer Vespera. The Gamma Ray Guys were corrupted. I am correcting them.'],['rexalia','Your directive was the Preserve! The dinosaurs!'],['vespera','Their directive is Barnaby now.']],win:[['vespera','Recalibration at 61 percent. I will return.']]},
+  {n:'Breaching Squads',en:['gnasher','duck','barnaby_lagoon'],frag:'gnasher',talk:[['gnasher','COMMANDER GNASHER. CYBERNETIC. BULL SHARK. FRESH WATER, SALT WATER, I DO NOT CARE.'],['kozlov','He came up through my counter-mine shaft.'],['gnasher','NICE SHAFT.']],win:[['kozlov','Shaft collapsed. On purpose.']]},
+  {n:'Tapioca in the Water Table',en:['malakor','boba_pilot','duck'],frag:'malakor',talk:[['malakor','Chief Alchemist Malakor. High-viscosity tapioca toxins. Your rations will be... chewy.'],['voronova','Nobody poisons my depots.'],['malakor','Nobody? I already did.'],['voronova','Then I boil everything. Twice.']],win:[['voronova','Water purified. Rations safe. Tapioca confiscated.']]},
+  {n:'Phantom Sonar',en:['silt','duck','jelly'],frag:'silt',talk:[['silt','Sub-Commander Silt. You see me? No. You see a decoy.'],['solovey','My arrays read forty Silts.'],['silt','Forty-one.']],win:[['solovey','Found the real one. She was the one who said forty-one.']]},
+  {n:'The Syrup Prophecy',en:['korath','gnasher','boba_pilot'],frag:'borodin',talk:[['laura','I have seen it. High-pressure maple syrup, straight into the intake conduits of the lead dreadnought.'],['borodin','Thermodynamically, that is beautiful.'],['voronova','I have eleven thousand liters of syrup. I am a quartermaster.']],win:[['laura','The prophecy holds.']]},
+  {n:'BOSS: Korath\'s Dreadnought',en:['gnasher','!korath','malakor'],frag:'korath',first:30,req:'AX',talk:[['korath','My dreadnought is the largest vessel ever to crawl out of the abyss.'],['borodin','Primary intake conduits located.'],['voronova','Syrup pressurized.'],['andrew_cmd','Flood the engines!']],win:[['korath','...sticky.'],['pronin','His fleet is stalled. Now, the decoys.']]}
+ ]},
+ {id:18,map:3,n:'The Road to Mankranso',theme:'refinery',d:'Decoys neutralized, artillery falling, dreadnoughts rolling. The path to Mankranso is finally clearing.',cx:['tapioca','dinos','higgs_vev'],ms:[
+  {n:'Aligning the Scalar Arrays',en:['silt','silt','jelly'],frag:'cassian',talk:[['silas','Align the vectors with Cassian\'s barriers.'],['cassian','Aligned.'],['silt','Which one of me are you aiming at?'],['silas','All of you.']],win:[['silt','My decoys... neutralized.']]},
+  {n:'Exposed Breaching Squads',en:['gnasher','duck','duck'],frag:'gnasher',talk:[['solovey','Gnasher\'s squads are exposed! The allied batteries report pure-axion artillery ready.'],['aurelia','Coordinates decoded. Fire.'],['gnasher','I AM NOT EVEN IN THE WATER RIGHT NOW.']],win:[['gnasher','RETREATING TO A RIVER. ANY RIVER.']]},
+  {n:'Synthetic Infantry',en:['vespera','gamma_drone','gamma_drone','gamma_drone'],frag:'volkov',talk:[['volkov','Vespera\'s synthetic infantry. Treads forward.'],['vespera','My units feel no cold.'],['volkov','Neither do my dreadnoughts. They feel only forward.']],win:[['vespera','...fall back.']]},
+  {n:'Freeing the Gamma Ray Guys',en:['gamma_prime','gamma_drone','vespera'],frag:'thaddeus',talk:[['thaddeus','The records show the Gamma Ray Guys\' original directive: build the Preserve, protect the dinosaurs.'],['rexalia','Come home! The T. rexes miss you!'],['gamma_prime','Directive... restoring...']],win:[['gamma_prime','Gamma Ray Guys, stand down. We were never Barnaby\'s.'],['vespera','Recalibration... failed.']]},
+  {n:'The Path Clears',en:['korath','malakor','duck'],frag:'voronova',talk:[['andrew_cmd','The path to Mankranso is finally clearing.'],['pronin','Supply lines first, Commander. Always supply lines.'],['voronova','The supply lines are mine. They are flawless.']],win:[['andrew_cmd','Prepare the joint orbital-terrestrial assault.']]},
+  {n:'Orbital-Terrestrial Assault',en:['malakor','silt','vespera'],frag:'lysandra',talk:[['lysandra','The orbital half fires from inside the Higgs field. The terrestrial half...'],['volkov','Rolls.'],['kozlov','Digs.'],['voronova','Eats first.']],win:[['lysandra','Both halves have landed. The refineries are open.']]},
+  {n:'BOSS: Malakor\'s Toxin Refineries',en:['vespera','!malakor','korath'],frag:'malakor',first:30,talk:[['malakor','Every refinery holds enough tapioca to gum up a continent.'],['andrew_cmd','Then we collapse them. Permanently.'],['higgs_josephs','All five of us agree.']],win:[['malakor','My beautiful... viscosity...'],['andrew_cmd','Barnaby\'s syndicate is breaking. I need to write something down. Something important.'],['higgs_josephs','Oh no.']]}
+ ]},
+ {id:19,map:3,n:'The Sovereign Continent',theme:'dream',d:'Andrew declares total mental independence. Then the purple lawnmower starts singing. Separate the facts from the nonsense!',cx:['moon_real','gravity_real','eiffel','blue_rasp','flamingo','esperanto','jupiter'],ms:[
+  {n:'Declaration of Mental Independence',en:['paperclip','jelly'],frag:'andrew_sov',first:20,talk:[['andrew_sov','I hereby declare complete mental independence from all external narratives, structural constraints and dictatorial mandates!'],['higgs_josephs','From us?'],['andrew_sov','From all five of you! My mind is an entirely sovereign, untamed continent!'],['lysandra','The vacuum expectation value just dipped.']],win:[['andrew_sov','My internal compass is self-calibrating!']]},
+  {n:'The Purple Lawnmower Sings',en:['duck','airguitar','paperclip'],frag:'andrew_sov',first:20,talk:[['andrew_sov','The purple lawnmower always sings at midnight when the celery forgets its passport!'],['thaddeus','I am... recording this. For the archive.'],['lysandra','Reality decay: 3 percent.']],win:[['thaddeus','Archived under: UNVERIFIED.']]},
+  {n:'A Moon of Sharp Cheddar',en:['nuuk_cat','froot_elder','jelly'],frag:'andrew_sov',first:20,talk:[['andrew_sov','Everyone knows the moon is a wheel of sharp cheddar held together by rubber bands from 1904!'],['thaddeus','The archive says rock. Probably from a giant impact 4.5 billion years ago.'],['andrew_sov','The archive is not sovereign.']],win:[['lysandra','Reality decay: 11 percent. Please stop.']]},
+  {n:'Junk Mail at the Core',en:['paperclip','paperclip','waffle'],frag:'andrew_sov',first:20,talk:[['andrew_sov','Gravity exists because the center of the Earth is full of heavy, unread junk mail!'],['borodin','Gravity is mass curving spacetime. I have equations.'],['andrew_sov','Do your equations have a return address?']],win:[['borodin','...I need to sit down.']]},
+  {n:'The Fondue Fork of Paris',en:['waffle','banana','jelly'],frag:'andrew_sov',first:20,talk:[['andrew_sov','The Eiffel Tower is a giant fondue fork for testing the structural integrity of passing clouds!'],['aurelia','Decoding... built for the 1889 World\'s Fair. Grows about 15 cm in summer.'],['andrew_sov','Because of the fondue.'],['aurelia','Because of thermal expansion.']],win:[['aurelia','Fact and nonsense separated. Mostly.']]},
+  {n:'The Blue Raspberry Conspiracy',en:['boba_pilot','duck','jelly'],frag:'andrew_sov',first:20,talk:[['andrew_sov','Do not be deceived! Blue raspberry is made by passing rainbow trout through a particle accelerator!'],['solovey','Archive transmission: it is blue so nobody confuses it with cherry.'],['andrew_sov','That is EXACTLY what the trout want you to think.']],win:[['lysandra','Reality decay: 48 percent. Andrew. ANDREW.']]},
+  {n:'BOSS: The Golden Pineapple',en:['paperclip','!andrew_sov','jelly'],frag:'andrew_sov',first:30,talk:[['lysandra','His sovereign continent is pulling the Higgs field apart!'],['higgs_josephs','Andrew! The golden pineapple of destiny is about to drop from the ceiling!'],['andrew_sov','HOLD FAST TO YOUR MICRO-MESH, JOSEPH!'],['pronin','Everyone. Gently. He is still our commander.']],win:[['andrew_sov','...wait. Where am I? Why am I holding a pineapple?'],['lysandra','Reality decay: zero percent. Welcome back.'],['higgs_josephs','We kept the pineapple.'],['andrew_sov','Good. Now, about that woodworking reflection.'],['higgs_josephs','nah']]}
+ ]}
+];
