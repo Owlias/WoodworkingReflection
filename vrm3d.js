@@ -6,7 +6,10 @@
 const VRMQ={loader:null,bin:null,base:null};
 function vrmBin(){if(VRMQ.bin)return VRMQ.bin;const s=atob(VRM_B64);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);VRMQ.bin=u.buffer;return VRMQ.bin;}
 async function parseVRM(){
-  if(!VRMQ.loader){VRMQ.loader=new THREE.GLTFLoader();VRMQ.loader.register(p=>new THREE.VRMLoaderPlugin(p));}
+  if(!VRMQ.loader){VRMQ.loader=new THREE.GLTFLoader();VRMQ.loader.register(p=>new THREE.VRMLoaderPlugin(p));
+    // every character is the same file: decode its 15 images once and share the textures
+    // (each parse used to decode ~38 MB of pixels; a battle parses ten models)
+    VRMQ.tex={};VRMQ.loader.register(p=>({name:'wr_texcache',loadTexture(i){if(!VRMQ.tex[i])VRMQ.tex[i]=p.loadTexture(i).then(t=>{if(t)t.userData.keep=1;return t;});return VRMQ.tex[i];}}));}
   // Web build: the model is a separate cached file (VRM_URL); the single-file build inlines it as VRM_B64.
   if(!VRMQ.bin&&typeof VRM_URL!=='undefined'){VRMQ.fetching=VRMQ.fetching||fetch(VRM_URL).then(r=>{if(!r.ok)throw new Error('VRM '+r.status);return r.arrayBuffer();});VRMQ.bin=await VRMQ.fetching;}
   const gltf=await VRMQ.loader.parseAsync(vrmBin(),'');const vrm=gltf.userData.vrm;
@@ -29,11 +32,18 @@ function vrmBaseInfo(vrm){
   const lum=(P,mask)=>{let s=0,c=0;const d=P.d;for(let i=0;i<d.length;i+=16){if(d[i+3]<8)continue;const l=(.299*d[i]+.587*d[i+1]+.114*d[i+2])/255;if(mask&&!mask(d[i],d[i+1],d[i+2]))continue;s+=l;c++;}return c?s/c:.5;};
   B.ref={hair:lum(B.pix['Hair_00_HAIR']),hairBack:lum(B.pix['HairBack_00_HAIR']),iris:lum(B.pix['EyeIris_00_EYE'],(r,g,b)=>r+g+b>60),bottoms:lum(B.pix['Bottoms_01_CLOTH'],(r,g,b)=>r+g+b<200),shoes:lum(B.pix['Shoes_01_CLOTH'],(r,g,b)=>r+g+b<300)};
   VRMQ.base=B;
+  const REP=['Hair_00_HAIR','HairBack_00_HAIR','EyeIris_00_EYE','Body_00_SKIN','Face_00_SKIN','Tops_01_CLOTH','Bottoms_01_CLOTH','Shoes_01_CLOTH'];
+  // every texture slot of every material; only map/shadeMultiply of the repainted parts get replaced
+  const slots=mt=>{const o=[];for(const k in mt){const v=mt[k];if(v&&v.isTexture)o.push([k,v]);}if(mt.uniforms)for(const k in mt.uniforms){const v=mt.uniforms[k]&&mt.uniforms[k].value;if(v&&v.isTexture)o.push([k,v]);}return o;};
+  const used=new Set(),drop=new Set();
+  for(const n in ms)ms[n].forEach(m=>vrmMats(m).forEach(mt=>slots(mt).forEach(([k,t])=>((REP.includes(n)&&/^(map|shadeMultiplyTexture)$/.test(k))?drop:used).add(t.source))));
+  drop.forEach(src=>{if(used.has(src))return;const im=src.data;if(im&&im.close)try{im.close();}catch(e){}src.data=tinyCanvas();});
 }
+function tinyCanvas(){const c=document.createElement('canvas');c.width=c.height=1;return c;}
 // ---------- pixel tools ----------
 const hex3=h=>{let c=String(h||'#888').replace('#','');if(c.length===3)c=c.split('').map(q=>q+q).join('');const n=parseInt(c,16)||0;return [(n>>16)&255,(n>>8)&255,n&255];};
 function pxCanvas(P,scale){const w=Math.round(P.w*(scale||1)),h=Math.round(P.h*(scale||1));const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');
-  if(scale&&scale!==1){const t=document.createElement('canvas');t.width=P.w;t.height=P.h;t.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(P.d),P.w,P.h),0,0);x.drawImage(t,0,0,w,h);}
+  if(scale&&scale!==1){const t=document.createElement('canvas');t.width=P.w;t.height=P.h;t.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(P.d),P.w,P.h),0,0);x.drawImage(t,0,0,w,h);t.width=t.height=0;}
   else x.putImageData(new ImageData(new Uint8ClampedArray(P.d),P.w,P.h),0,0);
   return cv;}
 function pxEdit(cv,fn){const x=cv.getContext('2d',{willReadFrequently:true});const id=x.getImageData(0,0,cv.width,cv.height);const d=id.data;for(let i=0;i<d.length;i+=4)fn(d,i);x.putImageData(id,0,0);return cv;}
@@ -41,7 +51,11 @@ function pxEdit(cv,fn){const x=cv.getContext('2d',{willReadFrequently:true});con
 function tintLum(cv,col,ref,keepDark){const C=hex3(col);return pxEdit(cv,(d,i)=>{const l=(.299*d[i]+.587*d[i+1]+.114*d[i+2])/255;if(keepDark&&l<keepDark)return;let f=l/ref;const w=f>1?Math.min(1,(f-1)*.55):0;f=Math.min(f,1.25);for(let k=0;k<3;k++)d[i+k]=Math.min(255,C[k]*f*(1-w)+255*w);});}
 function tintMul(cv,col){const C=hex3(col);return pxEdit(cv,(d,i)=>{for(let k=0;k<3;k++)d[i+k]=d[i+k]*C[k]/255;});}
 function tintLift(cv,col,ref,lightKeep){const C=hex3(col);return pxEdit(cv,(d,i)=>{const l=(.299*d[i]+.587*d[i+1]+.114*d[i+2])/255;if(lightKeep&&l>lightKeep)return;const f=Math.max(.55,Math.min(1.2,.88+(l-ref)*1.6));for(let k=0;k<3;k++)d[i+k]=Math.min(255,C[k]*f);});}
-function cvTex(cv,P){const t=new THREE.CanvasTexture(cv);t.userData.keep=1;t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.wrapS=P.wrapS;t.wrapT=P.wrapT;t.anisotropy=4;t.needsUpdate=true;return t;}
+// Painted textures keep their pixels only until the GPU has them: then the canvas is emptied
+// (iPhone Safari caps total canvas memory and crashes the tab past it). There is one shared
+// GL context, so nothing needs the pixels again; a context reset repaints from scratch.
+function cvTex(cv,P){const t=new THREE.CanvasTexture(cv);t.userData.keep=1;t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.wrapS=P.wrapS;t.wrapT=P.wrapT;t.anisotropy=4;t.needsUpdate=true;
+  t.onUpdate=()=>{t.onUpdate=null;const c=t.image;if(c&&c.getContext){t.source.data=tinyCanvas();c.width=c.height=0;}};return t;}
 // Rasterise mesh triangles into their UV island and paint pixels whose interpolated
 // bind-pose position passes a rule. Gives crisp sleeves, tights, cuffs, plackets...
 function uvPaint(cv,G,rules){
@@ -143,7 +157,7 @@ function shirtFit(g,k){const p=g.attributes.position;const ay=1.274,az=-.025;
   p.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();}
 // ---------- materials for added clothing / accessories ----------
 let _gradV=null;
-function toonGradV(){if(_gradV)return _gradV;const d=new Uint8Array([150,150,150,255,232,232,232,255,255,255,255,255]);_gradV=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);_gradV.minFilter=_gradV.magFilter=THREE.NearestFilter;_gradV.needsUpdate=true;return _gradV;}
+function toonGradV(){if(_gradV)return _gradV;const d=new Uint8Array([150,150,150,255,232,232,232,255,255,255,255,255]);_gradV=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);_gradV.userData.keep=1;_gradV.minFilter=_gradV.magFilter=THREE.NearestFilter;_gradV.needsUpdate=true;return _gradV;}
 function toonV(o){return new THREE.MeshToonMaterial(Object.assign({vertexColors:true,gradientMap:toonGradV(),side:THREE.DoubleSide},o||{}));}
 function olineV(geo,th){const m=outline(geo,th||.0028);m.material.color.set('#2a1c26');return m;}
 function meshV(geo,ol){const g=new THREE.Group();g.add(new THREE.Mesh(geo,toonV()));if(ol!==false)g.add(olineV(geo,ol));return g;}
@@ -294,19 +308,19 @@ async function buildVRMModel(cid,o){
   if(L.bust)['Tops_01_CLOTH','Body_00_SKIN'].forEach(n=>(ms[n]||[]).forEach(m=>bustFit(m.geometry,L.bust)));
   // --- textures (cached per character) ---
   let T=TEXC[cid];
-  if(!T){const R=outfitRules(L,P,B);T={};
-    T.hair=cvTex(tintLum(pxCanvas(B.pix['Hair_00_HAIR']),P.hair,B.ref.hair),B.pix['Hair_00_HAIR']);
-    T.hairBack=cvTex(tintLum(pxCanvas(B.pix['HairBack_00_HAIR']),P.hair,B.ref.hairBack),B.pix['HairBack_00_HAIR']);
-    T.iris=cvTex(tintLum(pxCanvas(B.pix['EyeIris_00_EYE']),P.eye,B.ref.iris,.03),B.pix['EyeIris_00_EYE']);
+  if(!T){const R=outfitRules(L,P,B);T={};const q=PF().scale;const qs=q===1?undefined:q;
+    T.hair=cvTex(tintLum(pxCanvas(B.pix['Hair_00_HAIR'],qs),P.hair,B.ref.hair),B.pix['Hair_00_HAIR']);
+    T.hairBack=cvTex(tintLum(pxCanvas(B.pix['HairBack_00_HAIR'],qs),P.hair,B.ref.hairBack),B.pix['HairBack_00_HAIR']);
+    T.iris=cvTex(tintLum(pxCanvas(B.pix['EyeIris_00_EYE'],qs),P.eye,B.ref.iris,.03),B.pix['EyeIris_00_EYE']);
     const sk=hex3(P.skin),base=[251,232,222];const sr=sk.map((v,i)=>Math.min(1.08,v/base[i]));
     const skinT=cv=>pxEdit(cv,(d,i)=>{for(let k=0;k<3;k++)d[i+k]=Math.min(255,d[i+k]*sr[k]);});
-    const bodyCv=skinT(pxCanvas(B.pix['Body_00_SKIN'],1024/B.pix['Body_00_SKIN'].w));
+    const bodyCv=skinT(pxCanvas(B.pix['Body_00_SKIN'],1024*q/B.pix['Body_00_SKIN'].w));
     T.body=cvTex(uvPaint(bodyCv,B.geo['Body_00_SKIN'],R.body),B.pix['Body_00_SKIN']);
-    T.face=cvTex(skinT(pxCanvas(B.pix['Face_00_SKIN'])),B.pix['Face_00_SKIN']);
-    T.tops=cvTex(uvPaint(tintMul(pxCanvas(B.pix['Tops_01_CLOTH'],.5),P.out),B.geo['Tops_01_CLOTH'],R.tops),B.pix['Tops_01_CLOTH']);
+    T.face=cvTex(skinT(pxCanvas(B.pix['Face_00_SKIN'],qs)),B.pix['Face_00_SKIN']);
+    T.tops=cvTex(uvPaint(tintMul(pxCanvas(B.pix['Tops_01_CLOTH'],.5*q),P.out),B.geo['Tops_01_CLOTH'],R.tops),B.pix['Tops_01_CLOTH']);
     const botC=L.bottom==='pants'?P.pants:(['skirt','longskirt'].includes(L.bottom)?(L.skirtC||P.out):P.pants);
-    T.bottoms=cvTex(tintLift(pxCanvas(B.pix['Bottoms_01_CLOTH']),botC,B.ref.bottoms),B.pix['Bottoms_01_CLOTH']);
-    T.shoes=cvTex(tintLift(pxCanvas(B.pix['Shoes_01_CLOTH']),P.shoe,B.ref.shoes,.62),B.pix['Shoes_01_CLOTH']);
+    T.bottoms=cvTex(tintLift(pxCanvas(B.pix['Bottoms_01_CLOTH'],qs),botC,B.ref.bottoms),B.pix['Bottoms_01_CLOTH']);
+    T.shoes=cvTex(tintLift(pxCanvas(B.pix['Shoes_01_CLOTH'],qs),P.shoe,B.ref.shoes,.62),B.pix['Shoes_01_CLOTH']);
     T.R=R;TEXC[cid]=T;}
   const freeTex=t=>{if(t&&!t.userData.keep){if(t.image&&t.image.close)try{t.image.close();}catch(e){}t.dispose();}};
   const setTex=(name,tex)=>(ms[name]||[]).forEach(m=>vrmMats(m).forEach(mt=>{if(mt.map!==undefined){if(mt.map!==tex)freeTex(mt.map);if(mt.shadeMultiplyTexture&&mt.shadeMultiplyTexture!==tex)freeTex(mt.shadeMultiplyTexture);mt.map=tex;if('shadeMultiplyTexture' in mt)mt.shadeMultiplyTexture=tex;mt.needsUpdate=true;}}));
@@ -376,4 +390,9 @@ async function buildVRMModel(cid,o){
 }
 // let springs (hair, skirt bones) fall into place after posing
 function settleVRM(m){const v=m.vrm;v.scene.updateMatrixWorld(true);if(v.springBoneManager)v.springBoneManager.reset();for(let i=0;i<40;i++)v.update(1/60);}
-function disposeVRM(m){if(!m)return;if(m.root.parent)m.root.parent.remove(m.root);m.root.traverse(o=>{if(o.isMesh){o.geometry&&o.geometry.dispose();vrmMats(o).forEach(mt=>{mt.dispose();});}});}
+// geometry (incl. morph-target textures), materials, skeleton bone textures and per-model maps
+// (shared VRM textures and cached painted ones carry userData.keep and stay)
+function disposeVRM(m){if(!m)return;if(m.root.parent)m.root.parent.remove(m.root);const sk=new Set(),tx=new Set();
+  m.root.traverse(o=>{if(o.isMesh){o.geometry&&o.geometry.dispose();if(o.isSkinnedMesh&&o.skeleton)sk.add(o.skeleton);
+    vrmMats(o).forEach(mt=>{for(const k in mt){const v=mt[k];if(v&&v.isTexture&&!v.userData.keep)tx.add(v);}mt.dispose();});}});
+  sk.forEach(s=>s.dispose());tx.forEach(t=>{if(!t.userData.shared)t.dispose();});}

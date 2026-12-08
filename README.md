@@ -6,7 +6,7 @@ This repository builds two things from the same source:
 | Build | Command | Output | Used for |
 |---|---|---|---|
 | Website | `python3 build_web.py` | `web/` folder | The real site on GitHub Pages: separate cached files, offline play, update notices |
-| Single file | `python3 build.py` | `dist/index.html` | The Claude-hosted artifact (everything inlined in one ~16 MB HTML file) |
+| Single file | `python3 build.py` | `dist/index.html` | The Claude-hosted artifact (everything inlined in one ~16 MB HTML file, 3D-drawn portraits) |
 
 ---
 
@@ -42,7 +42,20 @@ Every push to `main` rebuilds and redeploys automatically.
 
 Players who have the game open see **"📬 Update 13.7.0 is out: …  [Reload]"** within about 10 minutes, or as soon as they come back to the tab. Their progress is untouched.
 
-Only files that actually changed are re-downloaded: assets are named by content hash, so a story update re-downloads the ~0.8 MB game file but not the 5 MB 3D model or the 7 MB of illustrations.
+Only files that actually changed are re-downloaded: assets are named by content hash, so a story update re-downloads the ~0.8 MB game file but not the 5 MB 3D model. Unit portraits and illustrations are separate small files that download only when they're first shown.
+
+**New or restyled units:** run `python3 build.py && node render_portraits.js` (needs Node with Playwright) before pushing. It renders each new or changed unit's pictures into `portraits/` (`<id>_card/half/full/face.webp`). Units without pictures still work: the website draws them in 3D like the Claude version.
+
+## Phones and memory
+
+Phones (iPhone Safari especially) have far less memory for 3D than computers. **Menu → Settings → Graphics**:
+
+- **Auto** (default) picks **Phone** on iPhones, iPads, low-memory devices and small touch screens, otherwise **High**.
+- **High**: full-size textures, up to 6 models kept ready.
+- **Phone**: half-size painted textures, 2 models kept ready, lower-resolution live views and battles.
+- **Lite**: no 3D at all: still pictures everywhere and 2D battles. For devices that still crash.
+
+On the website every unit card, map node and reward uses the pre-rendered pictures, so browsing never builds 3D models. Only the animated lead on the home screen, the unit detail view, pull splashes and 3D battles do.
 
 ## 3. How progress is saved
 
@@ -68,12 +81,14 @@ src/                  game source (plain JavaScript, no framework)
   ui.js, ui7.js       screens
   vrm3d.js, special3d.js, rig3d.js, battle3d.js   3D models and battles
   web.js              save codes, backups, migrations, update notices (both builds)
-  art.js              the illustrations (base64 webp)
+  art.js              the illustrations (base64 webp; the website build splits them into separate files)
+portraits/            pre-rendered unit pictures for the website (made by render_portraits.js)
   style.css
 vendor/               three.js bundle and the base VRM model
 build_order.py        the order source files are joined in (map files go before story.js)
 build_web.py          website build → web/
 build.py              single-file build → dist/index.html
+render_portraits.js   renders portraits/ from dist/index.html (only new or changed units)
 site/                 service-worker template and app icon
 VERSION, RELEASE_TITLE  shown in the update notice and in Settings
 .github/workflows/deploy.yml   GitHub Actions: build + deploy to Pages

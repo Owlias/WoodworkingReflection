@@ -22,7 +22,7 @@ function b3Props(el,scene){
   const m=new THREE.Mesh(g3merge(geos),mats[0]);scene.add(m);}
 function b3Ring(col,r){const m=new THREE.Mesh(new THREE.RingGeometry(r*.78,r,40),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.012;return m;}
 async function b3Init(stage,bgEl,units){
-  const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(1.75,window.devicePixelRatio||1));r.setClearColor(0,0);
+  const r=GLR();// the one shared renderer: its canvas moves onto the battle stage while the battle runs
   const scene=new THREE.Scene();
   const key=new THREE.DirectionalLight(0xffffff,Math.PI*.95);key.position.set(-1.5,4,4);scene.add(key);
   scene.add(new THREE.AmbientLight(0xfff4f8,Math.PI*.45));
@@ -40,6 +40,7 @@ async function b3Init(stage,bgEl,units){
   let done=0;const prog=$('#b3load');
   for(const u of units){
     const m=await buildVRMModel(u.cid,{noMulti:true});
+    if(!B3.on||B3.scene!==scene){disposeVRM(m);return;}// battle ended while deploying
     const p=B3POS[u.side][u.idx%5]||[0,0];
     const s=(u.boss?1.28:1);m.root.scale.multiplyScalar(s);
     m.root.position.set(p[0],0,p[1]);
@@ -52,7 +53,7 @@ async function b3Init(stage,bgEl,units){
   if(prog)prog.remove();
   requestAnimationFrame(b3Loop);
 }
-function b3Resize(){if(!B3.on)return;const w=B3.stage.clientWidth,h=B3.stage.clientHeight;if(!w||!h)return;B3.r.setSize(w,h,false);B3.w=w;B3.h=h;
+function b3Resize(){if(!B3.on)return;const w=B3.stage.clientWidth,h=B3.stage.clientHeight;if(!w||!h)return;const pr=Math.min(PF().b3pr,window.devicePixelRatio||1);B3.r.setSize(Math.round(w*pr),Math.round(h*pr),false);B3.w=w;B3.h=h;
   const cam=B3.cam;cam.aspect=w/h;cam.fov=30;cam.updateProjectionMatrix();
   // frame every slot (feet + head) with a raised camera; back off until all of it fits
   const pts=[];['A','E'].forEach(k=>B3POS[k].forEach(([x,z])=>{pts.push(new THREE.Vector3(x-.35,0,z),new THREE.Vector3(x+.35,0,z),new THREE.Vector3(x,2.05,z));}));
@@ -100,7 +101,7 @@ function b3Loop(ts){
   const ac=B&&B.active?B3.U[B.active.uid]:null;B3.actRing.visible=!!ac&&!(ac.state&&ac.state.k==='dead');if(ac){B3.actRing.position.set(ac.home.x,.014,ac.home.z);B3.actRing.scale.setScalar(ac.scl);B3.actRing.rotation.z=t;}
   // transient effects (skill bursts)
   B3.fx=B3.fx.filter(f=>{const k=(ts-f.t0)/(f.dur/sp);if(k>=1){B3.scene.remove(f.o);f.o.geometry.dispose();f.o.material.dispose();return false;}f.step(k);return true;});
-  B3.r.render(B3.scene,B3.cam);
+  if(!R3.lost)B3.r.render(B3.scene,B3.cam);
 }
 function b3Tint(m,f){m.root.traverse(o=>{if(o.isMesh)vrmMats(o).forEach(mt=>{const e=mt.uniforms&&mt.uniforms.emissive?mt.uniforms.emissive.value:mt.emissive;if(!e)return;if(!mt._e0)mt._e0=e.clone();e.copy(mt._e0).lerp(new THREE.Color(.9,.12,.12),f);});});}
 function b3Fade(m,a){if(m.faded===a)return;m.faded=a;m.root.traverse(o=>{if(o.isMesh)vrmMats(o).forEach(mt=>{if(mt.isOutline){mt.visible=false;return;}mt.transparent=true;if(mt.uniforms&&mt.uniforms.colorAlpha)mt.uniforms.colorAlpha.value=a;else mt.opacity=a;mt.needsUpdate=mt.needsUpdate||!mt._b3t;mt._b3t=1;});});}
@@ -108,5 +109,8 @@ function b3Anim(u,k){if(!B3.on)return;const m=B3.U[u.uid];if(!m)return;const dur
   if(m.state&&m.state.k==='dead')return;m.state={k,t0:performance.now(),dur};if(k==='hit')m.flash=performance.now();
   if(k==='skill'){const E=ELEM[u.el]||ELEM.MN;const o=new THREE.Mesh(new THREE.TorusGeometry(.5,.05,8,48),new THREE.MeshBasicMaterial({color:E.c,transparent:true,depthWrite:false}));o.rotation.x=Math.PI/2;o.position.set(m.home.x,.05,m.home.z);B3.scene.add(o);
     B3.fx.push({o,t0:performance.now(),dur:700,step:k2=>{o.scale.setScalar(m.scl*(1+k2*2.2));o.material.opacity=1-k2;o.position.y=.05+k2*.9;}});}}
-function b3Stop(){if(!B3.on)return;B3.on=false;for(const uid in B3.U)disposeVRM(B3.U[uid]);B3.U={};try{B3.r.dispose();B3.r.forceContextLoss&&B3.r.forceContextLoss();}catch(e){}if(B3.r.domElement.parentNode)B3.r.domElement.remove();}
+function b3Stop(){if(!B3.on)return;B3.on=false;for(const uid in B3.U)disposeVRM(B3.U[uid]);B3.U={};
+  // the renderer is shared, so free the stage (ground, props, shadows, rings) by hand
+  const seen=new Set();B3.scene.traverse(o=>{if(o.geometry)o.geometry.dispose();(Array.isArray(o.material)?o.material:o.material?[o.material]:[]).forEach(mt=>{if(mt.map&&!seen.has(mt.map)){seen.add(mt.map);mt.map.dispose();}mt.dispose();});});
+  B3.scene.clear();B3.scene=null;if(B3.r.domElement.parentNode)B3.r.domElement.remove();trimTex();}
 window.addEventListener('resize',()=>{if(B3.on)b3Resize();});

@@ -1,6 +1,18 @@
 // ===================== 3D ANIME RIG (three.js, toon-shaded single mesh) =====================
 const R3={ok:false};
-try{const _c=document.createElement('canvas');R3.ok=!!(window.THREE&&(_c.getContext('webgl')||_c.getContext('experimental-webgl')));}catch(e){R3.ok=false;}
+try{const _c=document.createElement('canvas');_c.width=_c.height=1;const _g=_c.getContext('webgl')||_c.getContext('experimental-webgl');R3.ok=!!(window.THREE&&_g);
+  // release the test context right away (phones only allow a few at a time)
+  const _l=_g&&_g.getExtension('WEBGL_lose_context');if(_l)_l.loseContext();}catch(e){R3.ok=false;}
+// ---------- performance profile ----------
+// high: desktop. phone: half-size painted textures, tiny caches. lite: no live 3D, 2D battles.
+// "auto" picks phone on iPhone/iPad, low-memory devices and small touch screens.
+const IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const PERF_SET={high:{models:6,tex:10,scale:1,mul:2,live:true,b3:true,b3pr:1.75},phone:{models:2,tex:2,scale:.5,mul:1.5,live:true,b3:true,b3pr:1.25},lite:{models:1,tex:0,scale:.5,mul:1,live:false,b3:false,b3pr:1}};
+const PERF={};
+function perfAuto(){try{const dm=navigator.deviceMemory;const small=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<560;return (IS_IOS||(dm&&dm<=4)||small)?'phone':'high';}catch(e){return IS_IOS?'phone':'high';}}
+function perfInit(){const want=(typeof S!=='undefined'&&S&&S.perf)||'auto';const mode=want==='auto'?perfAuto():(PERF_SET[want]?want:'high');
+  Object.assign(PERF,PERF_SET[mode],{pick:want,mode,ready:typeof S!=='undefined'&&!!S});return PERF;}
+function PF(){return PERF.ready?PERF:perfInit();}
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 
 // ---------- geometry helpers ----------
@@ -50,7 +62,7 @@ function g3head(R,ws,r2,patch){
 
 // ---------- toon materials ----------
 let _grad=null;
-function toonGrad(){if(_grad)return _grad;const d=new Uint8Array([105,105,105,255,190,190,190,255,255,255,255,255]);_grad=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);_grad.minFilter=_grad.magFilter=THREE.NearestFilter;_grad.needsUpdate=true;return _grad;}
+function toonGrad(){if(_grad)return _grad;const d=new Uint8Array([105,105,105,255,190,190,190,255,255,255,255,255]);_grad=new THREE.DataTexture(d,3,1,THREE.RGBAFormat);_grad.userData.keep=1;_grad.minFilter=_grad.magFilter=THREE.NearestFilter;_grad.needsUpdate=true;return _grad;}
 function toonMat(o){return new THREE.MeshToonMaterial(Object.assign({vertexColors:true,gradientMap:toonGrad(),side:THREE.DoubleSide},o||{}));}
 function outline(geo,th,col){const g=geo.clone();const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)+n.getX(i)*th,p.getY(i)+n.getY(i)*th,p.getZ(i)+n.getZ(i)*th);
   const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:col||'#2b2233',side:THREE.BackSide}));m.userData.ol=1;return m;}
@@ -338,16 +350,30 @@ function buildProp(p,h,P){
 }
 
 // ---------- model cache (VRM builds are heavy: keep a small LRU) ----------
-const MODELP={},MODEL_LRU=[];const MODEL_MAX=6;
+const MODELP={},MODEL_LRU=[];
 function getModel(cid){
   const i=MODEL_LRU.indexOf(cid);if(i>=0)MODEL_LRU.splice(i,1);MODEL_LRU.push(cid);
   if(!MODELP[cid]){MODELP[cid]=buildVRMModel(cid);MODELP[cid].then(m=>{MODELP[cid].m=m;});}
   // evict the oldest models that nobody is drawing right now
-  for(let i=0;MODEL_LRU.length>MODEL_MAX&&i<MODEL_LRU.length-1;){const old=MODEL_LRU[i];const p=MODELP[old];const m=p&&p.m;
+  const MAX=PF().models;for(let i=0;MODEL_LRU.length>MAX&&i<MODEL_LRU.length-1;){const old=MODEL_LRU[i];const p=MODELP[old];const m=p&&p.m;
     if(!m||(LIVE&&LIVE.cid===old)||m.busy>0){i++;continue;}
     MODEL_LRU.splice(i,1);delete MODELP[old];disposeVRM(m);trimTex();}
   return MODELP[cid];}
-function trimTex(){const keys=Object.keys(TEXC);if(keys.length<=10)return;keys.filter(k=>!MODELP[k]).slice(0,keys.length-10).forEach(k=>{const T=TEXC[k];['hair','hairBack','iris','body','face','tops','bottoms','shoes'].forEach(n=>T[n]&&T[n].dispose());delete TEXC[k];});}
+// painted textures outlive their model a little (re-opening a unit is instant), up to PF().tex spares
+function trimTex(all){const busy=new Set(Object.keys(MODELP));if(typeof B3!=='undefined'&&B3.on)for(const u in B3.U)busy.add(B3.U[u].cid);
+  const spare=Object.keys(TEXC).filter(k=>!busy.has(k));const n=all?spare.length:spare.length-PF().tex;if(n<=0)return;
+  spare.slice(0,n).forEach(k=>{const T=TEXC[k];['hair','hairBack','iris','body','face','tops','bottoms','shoes'].forEach(q=>T[q]&&T[q].dispose());delete TEXC[k];});}
+// drop every model that nobody is drawing (used when the performance mode changes or the GPU resets)
+function flush3D(){Object.keys(MODELP).forEach(cid=>{const m=MODELP[cid].m;if(!m||m.busy>0)return;if(LIVE&&LIVE.cid===cid){LIVE.m=null;LIVE.cid=null;LIVE.key=null;}
+    const i=MODEL_LRU.indexOf(cid);if(i>=0)MODEL_LRU.splice(i,1);delete MODELP[cid];disposeVRM(m);});
+  trimTex(true);if(LIVE&&LIVE.el){LIVE.el=null;requestAnimationFrame(mountLive);}}
+// ---------- one shared WebGL renderer for thumbnails, live views and battles ----------
+// (phones allow very few GL contexts and each one holds its own copy of every texture)
+let _gl=null;
+function GLR(){if(_gl)return _gl;_gl=new THREE.WebGLRenderer({antialias:true,alpha:true});_gl.setPixelRatio(1);_gl.setClearColor(0,0);
+  const cv=_gl.domElement;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();R3.lost=true;});
+  // painted textures dropped their pixels after upload, so a GPU reset means repainting them
+  cv.addEventListener('webglcontextrestored',()=>{R3.lost=false;flush3D();});return _gl;}
 
 // ---------- rendering ----------
 let SC3=null;
@@ -362,21 +388,29 @@ function scene3(){
 }
 const FRAME={card:{y:1.43,h:.5,rot:-.3,w:300,hgt:360},half:{y:1.2,h:.95,rot:-.26,w:400,hgt:480},full:{y:.83,h:1.8,rot:-.24,w:360,hgt:720},face:{y:1.46,h:.3,rot:-.18,w:240,hgt:288},lobby:{y:.88,h:1.82,rot:-.24,w:420,hgt:735}};
 function frameCam(cam,f,aspect){cam.aspect=aspect;const d=(f.h/2)/Math.tan(cam.fov*Math.PI/360);cam.position.set(0,f.y+.04,d);cam.lookAt(0,f.y,0);cam.updateProjectionMatrix();cam.updateMatrixWorld();}
-let _tr=null;
-function thumbRenderer(){if(_tr)return _tr;_tr=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});_tr.setPixelRatio(1);_tr.setClearColor(0x000000,0);return _tr;}
 function showOnly(m){const {scene}=scene3();if(m.root.parent!==scene)scene.add(m.root);scene.children.forEach(ch=>{if(ch.userData.isModel)ch.visible=ch===m.root;});}
 function eyesTo(m,cam){const la=m.vrm.lookAt;if(la){la.target=cam;la.autoUpdate=true;}}
-async function renderShot(m,crop){
-  const f=FRAME[crop]||FRAME.card;const r=thumbRenderer();const {scene,cam}=scene3();
-  const mul=Math.min(2,Math.max(1.5,window.devicePixelRatio||1));r.setSize(f.w*mul,f.hgt*mul,false);
-  m.busy=(m.busy||0)+1;try{showOnly(m);m.root.rotation.y=f.rot;
+function shotMul(){const d=window.devicePixelRatio||1;return PF().mode==='high'?Math.min(2,Math.max(1.5,d)):Math.min(PF().mul,Math.max(1,d));}
+// render one still into a fresh 2D canvas (the shared GL canvas may be on screen in a battle)
+function shotCanvas(m,crop,mul){
+  const f=FRAME[crop]||FRAME.card;const r=GLR();const {scene,cam}=scene3();mul=mul||shotMul();
+  const W=Math.round(f.w*mul),H=Math.round(f.hgt*mul);const prev=r.getSize(new THREE.Vector2());r.setSize(W,H,false);
+  showOnly(m);m.root.rotation.y=f.rot;
   const fy=Object.assign({},f,{y:f.y*m.root.scale.y});frameCam(cam,fy,f.w/f.hgt);eyesTo(m,cam);
   m.vrm.expressionManager&&m.vrm.expressionManager.setValue('blink',0);m.vrm.update(1/60);r.render(scene,cam);
-  return await new Promise(res=>r.domElement.toBlob(b=>res(b?URL.createObjectURL(b):r.domElement.toDataURL()),'image/png'));}finally{m.busy--;}
+  const out=document.createElement('canvas');out.width=W;out.height=H;out.getContext('2d').drawImage(r.domElement,0,0);
+  if(typeof B3!=='undefined'&&B3.on&&B3.r===r){r.setSize(prev.x,prev.y,false);r.render(B3.scene,B3.cam);}
+  return out;}
+async function renderShot(m,crop){
+  m.busy=(m.busy||0)+1;try{const out=shotCanvas(m,crop);
+  return await new Promise(res=>out.toBlob(b=>{const u=b?URL.createObjectURL(b):out.toDataURL();out.width=out.height=0;res(u);},'image/png'));}finally{m.busy--;}
 }
 const THUMBS={},TQ=[];let tBusy=false;
 const BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-function requestThumb(k){if(THUMBS[k])return;const i=TQ.indexOf(k);if(i>=0)TQ.splice(i,1);TQ.push(k);pumpThumbs();}
+// website build: pre-rendered pictures of every unit (PORTRAITS = {id:[card,half,full,face] file hashes})
+const PCROPS=['card','half','full','face'];
+function preUrl(k){let [cid,crop]=k.split('|');if(crop==='lobby')crop='full';const P=typeof PORTRAITS!=='undefined'&&PORTRAITS[cid];const i=PCROPS.indexOf(crop);return P&&i>=0&&P[i]?`assets/p/${cid}_${crop}.${P[i]}.webp`:null;}
+function requestThumb(k){if(THUMBS[k])return;const pu=preUrl(k);if(pu){THUMBS[k]=pu;return;}const i=TQ.indexOf(k);if(i>=0)TQ.splice(i,1);TQ.push(k);pumpThumbs();}
 async function pumpThumbs(){if(tBusy)return;tBusy=true;
   while(TQ.length){
     // render every queued crop of the same character together, newest request first
@@ -391,12 +425,12 @@ function liveTarget(){const top=document.querySelector('.splash')||document.quer
 function mountLive(){
   if(!R3.ok)return;
   const el=liveTarget();
-  if(!el){if(LIVE){LIVE.el=null;}return;}
+  if(!el){if(LIVE){LIVE.el=null;LIVE.canvas.width=LIVE.canvas.height=0;}return;}
   if(LIVE&&LIVE.el===el&&LIVE.canvas.parentNode===el)return;
-  if(!LIVE){const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setClearColor(0,0);LIVE={r,canvas:r.domElement,el:null,m:null,key:null,run:false,cid:null};LIVE.canvas.className='livecv';}
+  if(!LIVE){const cv=document.createElement('canvas');LIVE={canvas:cv,ctx:cv.getContext('2d'),el:null,m:null,key:null,run:false,cid:null};cv.className='livecv';}
   if(LIVE.el&&LIVE.el!==el){const pi=LIVE.el.parentNode&&LIVE.el.parentNode.querySelector('img');if(pi)pi.style.opacity='';}
   // never show the previous character's last frame
-  LIVE.canvas.classList.remove('on');LIVE.r.clear();LIVE.el=el;el.appendChild(LIVE.canvas);
+  LIVE.canvas.classList.remove('on');LIVE.ctx.clearRect(0,0,LIVE.canvas.width,LIVE.canvas.height);LIVE.el=el;el.appendChild(LIVE.canvas);
   const [cid,crop]=el.dataset.live.split('|');LIVE.key=el.dataset.live;LIVE.m=null;LIVE.cid=cid;LIVE.t0=performance.now();
   getModel(cid).then(m=>{if(LIVE.el===el&&LIVE.cid===cid){LIVE.m=m;LIVE.crop=crop;LIVE.drawn=false;}});
   if(!LIVE.run){LIVE.run=true;requestAnimationFrame(liveLoop);}
@@ -419,24 +453,27 @@ function liveLoop(ts){
   if(!LIVE.m)return;
   if(ts-(LIVE.last||0)<32)return;const dt=LIVE.last?(ts-LIVE.last)/1000:1/30;LIVE.last=ts;
   if(document.querySelector('.battle'))return;
-  const el=LIVE.el,w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;const mul=Math.min(2,window.devicePixelRatio||1);
-  if(LIVE.canvas.width!==Math.round(w*mul)||LIVE.canvas.height!==Math.round(h*mul))LIVE.r.setSize(w*mul,h*mul,false);
+  if(R3.lost)return;
+  const el=LIVE.el,w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;const mul=Math.min(PF().mul,window.devicePixelRatio||1);
+  const W=Math.round(w*mul),H=Math.round(h*mul),cv=LIVE.canvas;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
+  const r=GLR();const sz=r.getSize(new THREE.Vector2());if(sz.x!==W||sz.y!==H)r.setSize(W,H,false);
   const m=LIVE.m,f=FRAME[LIVE.crop]||FRAME.half,t=ts/1000;const {scene,cam}=scene3();
   showOnly(m);
   m.root.rotation.y=f.rot+Math.sin(t*.45)*.05;
   const fh=Object.assign({},f,{y:f.y*m.root.scale.y});const asp=w/h;if(asp>f.w/f.hgt)fh.h=f.h; else fh.h=f.h*(f.w/f.hgt)/asp;
-  frameCam(cam,fh,asp);eyesTo(m,cam);idleVRM(m,t,dt);LIVE.r.render(scene,cam);
+  frameCam(cam,fh,asp);eyesTo(m,cam);idleVRM(m,t,dt);r.render(scene,cam);LIVE.ctx.clearRect(0,0,W,H);LIVE.ctx.drawImage(r.domElement,0,0);
   if(!LIVE.drawn){LIVE.drawn=true;LIVE.canvas.classList.add('on');const im=el.parentNode&&el.parentNode.querySelector('img');if(im)im.style.opacity='0';}
 }
 
 // ---------- public portrait API (3D with 2D fallback) ----------
 function portraitSVG(cid,opt){
-  opt=opt||{};if(!R3.ok)return portrait2D(cid,opt);
+  opt=opt||{};if(!preUrl(cid+'|'+(opt.crop||(opt.nobg?'half':'card')))&&(!R3.ok||PF().mode==='lite'))return portrait2D(cid,opt);
   const c=CH[cid];if(!c)return '';
-  const crop=opt.crop||(opt.nobg?'half':'card');const k=cid+'|'+crop;const src=THUMBS[k];if(!src)requestThumb(k);
+  const crop=opt.crop||(opt.nobg?'half':'card');const k=cid+'|'+crop;if(!THUMBS[k])requestThumb(k);const src=THUMBS[k];
+  if(!PF().live)opt=Object.assign({},opt,{anim:0});
   const E=ELEM[c.e];const bg=opt.nobg?'':`background:radial-gradient(circle at 50% 30%,${shade(E.c,.62)},${E.c} 52%,${E.d})`;
   const fx=!opt.nobg&&(c.r==='UR'||c.r==='SSR')?'<i class="shine"></i>':'';
-  return `<div class="pt p3" style="${bg}">${fx}<img data-p="${k}" src="${src||BLANK}" class="${src?'on':''}${crop==='card'?' cv':''}" alt="">${opt.anim?`<div class="live" data-live="${k}"></div>`:''}</div>`;
+  return `<div class="pt p3" style="${bg}">${fx}${src&&src.startsWith('assets/')?`<img data-p="${k}" src="${src}" class="${crop==='card'?'cv':''}" loading="lazy" decoding="async" onload="this.classList.add('on')" alt="">`:`<img data-p="${k}" src="${src||BLANK}" class="${src?'on':''}${crop==='card'?' cv':''}" alt="">`}${opt.anim?`<div class="live" data-live="${k}"></div>`:''}</div>`;
 }
 let _mo=null;
 function watchLive(){if(!R3.ok||_mo)return;_mo=new MutationObserver(()=>requestAnimationFrame(mountLive));_mo.observe(document.getElementById('app'),{childList:true,subtree:true});}

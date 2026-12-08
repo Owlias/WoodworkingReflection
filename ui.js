@@ -463,9 +463,13 @@ function codexOpen(k){const c=CODEX[k];if(!codexUnlocked()[k]){toast('🔒 Still
   modal(`<div style="font-size:44px;text-align:center">${c.i}</div><h2 style="text-align:center;margin:4px 0">${c.n}</h2><div class="sk" style="font-size:14px;line-height:1.45">${c.f}</div><div class="disclaim">Declassified Archive · real-world facts</div>`);}
 
 // ---------- SETTINGS ----------
+const PERF_NAMES={auto:'Auto',high:'High',phone:'Phone',lite:'Lite'};
+function perfLabel(){const p=PF();return p.pick==='auto'?`Auto (${PERF_NAMES[p.mode]})`:PERF_NAMES[p.pick];}
+function cyclePerf(){const o=['auto','high','phone','lite'];S.perf=o[(o.indexOf(S.perf||'auto')+1)%o.length];save();perfInit();flush3D();openSettings();}
 function openSettings(){modal(`<h2 style="margin-top:0">⚙ Settings</h2>
   <div class="sk row" style="justify-content:space-between">Sound <button class="btn sm ${S.sound?'':'gray'}" onclick="S.sound=!S.sound;save();openSettings()">${S.sound?'ON':'OFF'}</button></div>
   <div class="sk row" style="justify-content:space-between">Battle speed <button class="btn sm blue" onclick="S.speed=S.speed>=3?1:S.speed+1;save();openSettings()">${S.speed}×</button></div>
+  ${typeof PF==='function'?`<div class="sk"><div class="row" style="justify-content:space-between">Graphics <button class="btn sm blue" onclick="cyclePerf()">${perfLabel()}</button></div><div style="font-size:11px;color:var(--sub);margin-top:4px">${{high:'Full-size textures, more models kept ready. Best on computers.',phone:'Half-size textures and small caches so phones do not run out of memory.',lite:'Still pictures and 2D battles. Use this if the game still crashes.'}[PF().mode]}</div></div>`:''}
   <div class="sk" style="font-size:12px"><b>About</b><br>A parody gacha built from a very long email thread between Andrew and Joseph. All shop purchases are fake and free. Legend Echoes honor real people's real achievements; everyone else is fiction, history or friends.</div>
   <div class="sk" style="font-size:11px;color:var(--sub)"><b>3D models</b>: every character is built on the VRM 1.0 sample avatar <i>VRM1_Constraint_Twist_Sample</i> © 2022 pixiv Inc. (VRM Public License 1.0), restyled in code. Illustrations by a friend of the thread.</div>
   <button class="btn red" style="width:100%;margin-top:8px" onclick="askConfirm('Erase all progress? Barnaby wins.',()=>{try{localStorage.removeItem(SAVE_KEY)}catch(e){};S=freshState();save();closeModal();go('home');})">Reset Save</button>`);}

@@ -5,6 +5,8 @@
 const BUILD='__BUILD__';
 const SHELL=__SHELL__;
 const ASSETS=__ASSETS__;
+// Unit portraits and illustrations: not downloaded up front, cached the first time they are shown.
+const LAZY=__LAZY__;
 const SHELL_CACHE='wr-shell-'+BUILD;
 const ASSET_CACHE='wr-assets';
 
@@ -22,7 +24,7 @@ self.addEventListener('install',e=>{
 self.addEventListener('activate',e=>{
   e.waitUntil((async()=>{
     for(const k of await caches.keys())if(k.startsWith('wr-shell-')&&k!==SHELL_CACHE)await caches.delete(k);
-    const ac=await caches.open(ASSET_CACHE);const keep=new Set(ASSETS.map(a=>new URL(a,self.registration.scope).href));
+    const ac=await caches.open(ASSET_CACHE);const keep=new Set(ASSETS.concat(LAZY).map(a=>new URL(a,self.registration.scope).href));
     for(const req of await ac.keys())if(!keep.has(req.url))await ac.delete(req);
     await self.clients.claim();
   })());

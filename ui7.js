@@ -80,7 +80,7 @@ function startBattle(opt){
   const bg=ELEM[opt.bgEl||'MN'];const d=document.createElement('div');
   const top=`<div class="btop"><div class="rd" id="rd">Ready</div><button id="autob" class="${S.auto?'on':''}" onclick="toggleAuto()">AUTO</button><button id="spdb" onclick="cycleSpeed()">${S.speed}×</button><button onclick="flee()">🏳</button></div>`;
   const log=`<div class="blog" id="blog">${opt.raid?'The Dreadnought spins up to 45,000 RPM...':'Battle start!'}</div>`;
-  let go3=R3.ok;
+  let go3=R3.ok&&PF().b3;
   if(go3){
     d.className='battle b3d';d.style.setProperty('--sky1',shade(bg.c,.55));d.style.setProperty('--sky2',shade(bg.c,.15));
     const tag=u=>`<div class="unit ${u.side} ${u.boss?'boss':''}" data-u="${u.uid}" onclick="pTarget('${u.uid}')"><div class="hit"></div><div class="tag"><div class="nm">${u.boss?'👑 ':''}${u.name} <span>Lv${u.lv}</span></div><div class="hpb"><i></i><s></s></div><div class="tagrow"><div class="gw" title="Turn wheel"></div><div class="st"></div><div class="cdb"></div></div></div></div>`;
